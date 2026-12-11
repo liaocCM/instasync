@@ -132,3 +132,4 @@ dist
 .env.production
 .DS_Store
 cloud-storage-key.json
+apps/client/src/pages/app/mock.json

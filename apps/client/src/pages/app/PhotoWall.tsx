@@ -19,7 +19,7 @@ import useWebSocketStore from '@/store/websocketStore';
 import { QrcodeBlock } from '@/components/QrcodeBlock';
 import { Loader } from 'lucide-react';
 
-const DISPLAY_COMMENTS_COUNT = 20;
+const DISPLAY_COMMENTS_COUNT = 44;
 const DURATION_PER_PHOTO = 2000;
 
 export const PhotoWall = () => {
@@ -163,11 +163,11 @@ export const PhotoWall = () => {
           ))}
         </Swiper>
 
-        <QrcodeBlock
+        {/* <QrcodeBlock
           className="absolute bottom-1 right-1 w-[4rem]"
           value={`${location.origin}/wedding/guest?mode=photo`}
           color="hsl(var(--secondary))"
-        />
+        /> */}
       </Card>
     </>
   );

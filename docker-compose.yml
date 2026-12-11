@@ -1,0 +1,70 @@
+version: '3'
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    ports:
+      - 5432:5432
+    networks:
+      - instasync-dev
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+  redis:
+    image: redis:7.2.1-alpine
+    container_name: redis
+    ports:
+      - 6379:6379
+    networks:
+      - instasync-dev
+
+  notification-service:
+    depends_on:
+      - activemq
+    image: notification-service
+    container_name: notification-service
+    ports:
+      - 5556:5556
+    environment:
+      - ACTIVEMQ_URL=tcp://activemq:61616
+      - ACTIVEMQ_USER=admin
+      - ACTIVEMQ_PASSWORD=admin
+    networks:
+      - instasync-dev
+
+  expense-service:
+    depends_on:
+      - activemq
+    image: expense-service
+    container_name: expense-service
+    ports:
+      - 5555:5555
+    environment:
+      - ACTIVEMQ_URL=tcp://activemq:61616
+      - ACTIVEMQ_USER=admin
+      - ACTIVEMQ_PASSWORD=admin
+    networks:
+      - instasync-dev
+
+  user-service:
+    image: user-service
+    container_name: user-service
+    ports:
+      - 5557:5557
+    networks:
+      - instasync-dev
+
+  ui:
+    depends_on:
+      - expense-service
+      - user-service
+    image: ui
+    container_name: ui
+    ports:
+      - 80:80
+    networks:
+      - instasync-dev
+
+networks:
+  instasync-dev:
+    driver: bridge

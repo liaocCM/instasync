@@ -14,6 +14,7 @@ import { QrcodeBlock } from '@/components/QrcodeBlock';
 import { VIDEO_SOURCES } from '@/lib/constants';
 import GameScore from '@/components/GameScore';
 import { Input } from '@instasync/ui/ui/input';
+import mockData from './mock.json';
 
 export const VideoPlayer = () => {
   const sceneElRef = useRef<HTMLDivElement>(null);
@@ -23,6 +24,9 @@ export const VideoPlayer = () => {
 
   const [displayGameScore, setDisplayGameScore] = useState<boolean>(false);
   const [gameScore, setGameScore] = useState<number>(0);
+
+  const [intervalId, setIntervalId] = useState<number | null>(null);
+  const mockDataIndex = useRef<number>(0);
 
   const { toggleFullscreen } = useFullscreen(sceneElRef, () =>
     bulletInstance.current?.resize()
@@ -115,6 +119,47 @@ export const VideoPlayer = () => {
     []
   );
 
+  // Function to send bullets based on relative time
+  const sendMockBullets = useCallback(() => {
+    if (mockDataIndex.current >= mockData.length) {
+      return;
+    }
+
+    const randomRange = Math.floor(Math.random() * 20) + 1;
+    const data = mockData.slice(
+      mockDataIndex.current,
+      mockDataIndex.current + randomRange
+    );
+
+    data.forEach((item) => {
+      setTimeout(() => {
+        bulletInstance.current?.push(item.content, {
+          id: item.id,
+          color: item.color || 'white',
+          duration: getContentSpeed(item.content),
+          speed: 0
+        });
+      }, Math.random() * 500); // Random timeout between 500 and 1500 ms
+    });
+
+    mockDataIndex.current += randomRange;
+  }, []);
+
+  const handleSendMockBullets = () => {
+    if (intervalId) {
+      clearInterval(intervalId);
+      mockDataIndex.current = 0;
+      return;
+    }
+
+    setTimeout(() => {
+      const id = setInterval(() => {
+        sendMockBullets();
+      }, 1000);
+      setIntervalId(id);
+    }, 3000);
+  };
+
   useEffect(() => {
     if (!bulletInstance.current) {
       bulletInstance.current = new Bullet('.bullet-screen', {
@@ -126,8 +171,10 @@ export const VideoPlayer = () => {
       });
     }
 
+    // Set up an interval to send bullets based on time
+
     // play the first video by default
-    handleChangeSource(VIDEO_SOURCES[1].src);
+    handleChangeSource(VIDEO_SOURCES[0].src);
 
     document.addEventListener('keyup', handleKeyUp);
     const unsubscribe = subscribeWSMessage(onReceiveWebSocketMessage);
@@ -167,11 +214,11 @@ export const VideoPlayer = () => {
             bullet-screen bg-gray z-50 absolute top-0 left-0 w-full h-[calc(100%-100px)] overflow-hidden`}
           ref={screenElRef}
         ></div>
-        <QrcodeBlock
+        {/* <QrcodeBlock
           className="absolute bottom-4 right-4 w-[5rem]"
           value={`${location.origin}/wedding/guest?mode=video`}
           color="hsl(var(--secondary))"
-        />
+        /> */}
       </Card>
       {/* Switch Video Sources or switch to Game Mode */}
       <div className="mt-4 flex flex-row space-x-8">
@@ -188,6 +235,9 @@ export const VideoPlayer = () => {
               {label}
             </Button>
           ))}
+          <Button size="xs" variant="outline" onClick={handleSendMockBullets}>
+            {intervalId ? 'Stop' : 'Start'} Mock Bullets
+          </Button>
         </div>
         <div className="flex-1 flex flex-col gap-2">
           <Button

@@ -126,7 +126,7 @@ export const CommentCard: React.FC<{
           )}
           style={photoUrl ? { fontSize: 'var(--dynamic-font-size, 16px)' } : {}}
         >
-          {content || user?.name + ':'}
+          {content || user?.name}
         </div>
       </div>
     </div>
